@@ -1,10 +1,10 @@
-import { 
-  Entity, 
-  PrimaryGeneratedColumn, 
-  Column, 
-  OneToMany, 
-  OneToOne, 
-  JoinColumn 
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  OneToMany,
+  OneToOne,
+  JoinColumn,
 } from 'typeorm';
 import { IsEmail, IsNotEmpty, Length, Matches } from 'class-validator';
 import { Customer } from '../customer/customer.entity';
@@ -30,10 +30,17 @@ export class User_bank {
   @Matches(/^\d+$/, { message: 'O CPF deve conter apenas números' })
   cpf: string;
 
-  @OneToMany(() => Account, (account) => account.user, { cascade: true, onDelete: 'CASCADE' })
+  @OneToMany(() => Account, (account) => account.user, {
+    cascade: true,
+    onDelete: 'CASCADE',
+  })
   accounts: Account[];
 
-  @OneToOne(() => Customer, (customer) => customer.user, { cascade: true, onDelete: 'CASCADE', eager: true })
+  @OneToOne(() => Customer, (customer) => customer.user, {
+    cascade: true,
+    onDelete: 'CASCADE',
+    eager: true,
+  })
   @JoinColumn({ name: 'userId' })
-  customer: Customer;  
+  customer: Customer;
 }

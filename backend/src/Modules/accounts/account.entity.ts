@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  OneToMany,
+  JoinColumn,
+} from 'typeorm';
 import { User_bank } from '../users/user.entity';
 import { Transaction } from '../transactions/transaction.entity';
 import { Card } from '../card/card.entity';
@@ -9,13 +16,12 @@ import { TransactionHistory } from '../transactionhistory/history.entity';
 import { Customer } from '../customer/customer.entity';
 import { BillPayment } from '../bill_payments/bill_payment.entity';
 
-
 @Entity()
 export class Account {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 }) 
+  @Column({ type: 'decimal', precision: 10, scale: 2, default: 0 })
   overdraftLimit: number;
 
   @Column()
@@ -25,7 +31,9 @@ export class Account {
   @JoinColumn({ name: 'userId' })
   user: User_bank;
 
-  @ManyToOne(() => Customer, (customer) => customer.accounts, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Customer, (customer) => customer.accounts, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'customerId' })
   customer: Customer;
 

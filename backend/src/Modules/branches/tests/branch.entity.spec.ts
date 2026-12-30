@@ -15,7 +15,7 @@ describe('Branch Entity', () => {
       ...dto,
       id: Math.floor(Math.random() * 1000), // Simula um ID único
     })),
-    save: jest.fn().mockImplementation(async (branch) => {
+    save: jest.fn().mockImplementation(async (branch: Branch) => {
       // Simula Unique Constraint verificando se name ou branchCode já existem
       const exists = mockDatabase.find(
         (b) => b.name === branch.name || b.branchCode === branch.branchCode,
@@ -31,7 +31,9 @@ describe('Branch Entity', () => {
     }),
     findOne: jest.fn().mockImplementation((query) => {
       return mockDatabase.find(
-        (b) => b.name === query.where.name || b.branchCode === query.where.branchCode,
+        (b) =>
+          b.name === query.where.name ||
+          b.branchCode === query.where.branchCode,
       );
     }),
   };
@@ -46,7 +48,9 @@ describe('Branch Entity', () => {
       ],
     }).compile();
 
-    branchRepository = module.get<Repository<Branch>>(getRepositoryToken(Branch));
+    branchRepository = module.get<Repository<Branch>>(
+      getRepositoryToken(Branch),
+    );
 
     // Resetando o banco de dados mockado antes de cada teste
     mockDatabase.length = 0;
@@ -86,7 +90,9 @@ describe('Branch Entity', () => {
     });
 
     // Agora o teste lança erro corretamente se houver duplicação
-    await expect(branchRepository.save(branch2)).rejects.toThrow('Unique constraint violated');
+    await expect(branchRepository.save(branch2)).rejects.toThrow(
+      'Unique constraint violated',
+    );
   });
 
   it('should relate to multiple accounts', async () => {

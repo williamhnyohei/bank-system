@@ -5,7 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UserModule } from '../Modules/users/user.module';
-import { User_bank } from '../Modules/users/user.entity'; 
+import { User_bank } from '../Modules/users/user.entity';
 import { Account } from '../Modules/accounts/account.entity';
 import { Branch } from '../Modules/branches/branch.entity';
 import { Transaction } from '../Modules/transactions/transaction.entity';

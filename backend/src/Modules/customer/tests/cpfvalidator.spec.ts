@@ -10,18 +10,17 @@ class TestCpfDto {
 describe('CpfValidator', () => {
   it('deve aceitar um CPF válido', async () => {
     const dto = new TestCpfDto();
-    dto.cpf = '52998224725'; 
-
+    dto.cpf = '52998224725';
 
     const errors = await validate(dto);
-    console.log(errors); 
+    console.log(errors);
 
     expect(errors.length).toBe(0);
   });
 
   it('deve rejeitar um CPF inválido', async () => {
     const dto = new TestCpfDto();
-    dto.cpf = '12345678900'; 
+    dto.cpf = '12345678900';
 
     const errors = await validate(dto);
     console.log(errors);
@@ -31,7 +30,7 @@ describe('CpfValidator', () => {
 
   it('deve rejeitar um CPF com caracteres inválidos', async () => {
     const dto = new TestCpfDto();
-    dto.cpf = 'abc.def.ghi-jk'; 
+    dto.cpf = 'abc.def.ghi-jk';
 
     const errors = await validate(dto);
     console.log(errors);
@@ -41,7 +40,7 @@ describe('CpfValidator', () => {
 
   it('deve rejeitar um CPF com menos de 11 dígitos', async () => {
     const dto = new TestCpfDto();
-    dto.cpf = '12345'; 
+    dto.cpf = '12345';
 
     const errors = await validate(dto);
     console.log(errors);

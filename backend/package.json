@@ -12,7 +12,7 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
+    "lint": "eslint \"**/*.ts\" --max-warnings=0",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
@@ -20,7 +20,8 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "sync:tables": "ts-node src/Database/sync-tables.ts",
     "clear:database": "ts-node src/Database/clear-database.ts",
-    "populate10:database": "ts-node src/Database/Seeds/seedToPopulate10.ts"
+    "populate10:database": "ts-node src/Database/Seeds/seedToPopulate10.ts",
+    "lint:fix": "npm run lint -- --fix"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

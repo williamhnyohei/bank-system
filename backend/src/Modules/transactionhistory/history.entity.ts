@@ -1,11 +1,11 @@
-import { 
-  Entity, 
-  PrimaryGeneratedColumn, 
-  Column, 
-  ManyToOne, 
-  CreateDateColumn, 
-  OneToMany, 
-  JoinColumn 
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  CreateDateColumn,
+  OneToMany,
+  JoinColumn,
 } from 'typeorm';
 import { Account } from '../accounts/account.entity';
 import { TransactionType } from '../../enum/transactiontype.enum';
@@ -16,7 +16,9 @@ export class TransactionHistory {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => Account, (account) => account.transactionHistory, { onDelete: 'CASCADE' }) // 🔹 Correção do nome da relação
+  @ManyToOne(() => Account, (account) => account.transactionHistory, {
+    onDelete: 'CASCADE',
+  }) // 🔹 Correção do nome da relação
   @JoinColumn({ name: 'accountId' }) // 🔹 Define explicitamente a chave estrangeira
   account: Account;
 

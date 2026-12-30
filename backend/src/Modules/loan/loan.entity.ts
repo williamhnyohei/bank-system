@@ -1,5 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn, OneToMany } from 'typeorm';
-import { Customer } from '../customer/customer.entity';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  CreateDateColumn,
+  OneToMany,
+} from 'typeorm';
 import { Account } from '../accounts/account.entity';
 import { Transaction } from '../transactions/transaction.entity';
 
@@ -26,7 +32,7 @@ export class Loan {
   @Column({ default: false })
   isPaid: boolean;
 
-  @Column({ type: 'date' })  
+  @Column({ type: 'date' })
   dueDate: Date;
 
   @OneToMany(() => Transaction, (transaction) => transaction.loan)

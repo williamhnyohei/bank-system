@@ -1,4 +1,10 @@
-import { IsEmail, IsUUID, IsNotEmpty, IsString, MinLength } from 'class-validator';
+import {
+  IsEmail,
+  IsUUID,
+  IsNotEmpty,
+  IsString,
+  MinLength,
+} from 'class-validator';
 
 export class CreateUserDto {
   @IsNotEmpty({ message: 'O ID não pode estar vazio!' })
@@ -9,7 +15,7 @@ export class CreateUserDto {
   @IsString()
   name: string;
 
-  @IsNotEmpty({message: 'O e-mail não pode estar vazio!'})
+  @IsNotEmpty({ message: 'O e-mail não pode estar vazio!' })
   @IsEmail({}, { message: 'O e-mail deve ser válido!' })
   email: string;
 

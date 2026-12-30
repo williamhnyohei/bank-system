@@ -10,7 +10,7 @@ import { CustomerModule } from '../customer/customer.module';
 @Module({
   imports: [
     TypeOrmModule.forFeature([User_bank, Account, Customer]), // ✅ Adicionando Customer aqui!
-    CustomerModule, 
+    CustomerModule,
   ],
   controllers: [UserController],
   providers: [UserService],

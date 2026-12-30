@@ -1,7 +1,4 @@
-import { webcrypto } from 'crypto';
-if (!(globalThis as any).crypto) {
-  (globalThis as any).crypto = webcrypto;
-}
+import '../../shim-crypto';
 import { DataSource } from 'typeorm';
 import { User_bank } from '../../Modules/users/user.entity';
 import { Account } from '../../Modules/accounts/account.entity';
@@ -26,7 +23,16 @@ const dataSource = new DataSource({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   entities: [
-    User_bank, Account, Branch, Card, Customer, Investment, Loan, TransactionHistory, Transaction, BillPayment,
+    User_bank,
+    Account,
+    Branch,
+    Card,
+    Customer,
+    Investment,
+    Loan,
+    TransactionHistory,
+    Transaction,
+    BillPayment,
   ],
   synchronize: true, // ⚠️ NÃO USAR EM PRODUÇÃO
 });
@@ -49,7 +55,7 @@ async function seedDatabase() {
       "branch" 
     CASCADE;
   `);
-  console.log('⚠️ Todas as tabelas foram truncadas com CASCADE.');  
+  console.log('⚠️ Todas as tabelas foram truncadas com CASCADE.');
 
   // 🔹 Criar Usuários e Clientes corretamente
   const users: User_bank[] = [];
@@ -132,7 +138,8 @@ async function seedDatabase() {
     const history = new TransactionHistory();
     history.account = accounts[i - 1];
     history.description = `Histórico da transação ${i}`;
-    history.type = i % 2 === 0 ? TransactionType.DEPOSIT : TransactionType.WITHDRAW;
+    history.type =
+      i % 2 === 0 ? TransactionType.DEPOSIT : TransactionType.WITHDRAW;
     history.amount = Math.floor(Math.random() * 5000) + 100;
     history.recipientAccountId = accounts[(i + 1) % accounts.length].id;
     history.timestamp = new Date();
@@ -165,7 +172,9 @@ async function seedDatabase() {
     investment.assetName = `Ativo ${i}`;
     investment.amount = parseFloat((Math.random() * 50 + 1).toFixed(2));
     investment.pricePerUnit = parseFloat((Math.random() * 500 + 10).toFixed(2));
-    investment.totalValue = parseFloat((investment.amount * investment.pricePerUnit).toFixed(2));
+    investment.totalValue = parseFloat(
+      (investment.amount * investment.pricePerUnit).toFixed(2),
+    );
     investment.purchaseDate = new Date();
 
     await dataSource.manager.save(investment);

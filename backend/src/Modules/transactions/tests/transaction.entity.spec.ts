@@ -41,7 +41,7 @@ describe('Transaction Entity', () => {
   it('não deve permitir um tipo de transação inválido', async () => {
     const transaction = new Transaction();
     transaction.amount = 100;
-    transaction.type = 'invalidType' as any; // Simula um tipo inválido
+    transaction.type = 'invalidType'; // Simula um tipo inválido
 
     const errors = await validate(transaction);
     expect(errors.length).toBeGreaterThan(0);

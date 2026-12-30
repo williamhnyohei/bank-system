@@ -3,7 +3,6 @@ import { Repository } from 'typeorm';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { BillPayment } from '../bill_payment.entity';
 import { Account } from '../../accounts/account.entity';
-import { Transaction } from '../../transactions/transaction.entity';
 
 describe('BillPayment Entity', () => {
   let billPaymentRepository: Repository<BillPayment>;
@@ -22,21 +21,23 @@ describe('BillPayment Entity', () => {
       account: dto.account || new Account(),
       transactions: dto.transactions || [],
     })),
-    save: jest.fn().mockImplementation(async (billPayment: Partial<BillPayment>) => {
-      const newBillPayment: BillPayment = {
-        ...billPayment,
-        id: Math.floor(Math.random() * 1000),
-        description: billPayment.description || 'Descrição Padrão',
-        amount: billPayment.amount ?? 100, // Evita undefined
-        dueDate: billPayment.dueDate || new Date(),
-        isPaid: billPayment.isPaid ?? false,
-        paymentDate: billPayment.paymentDate || new Date('2024-01-01'),
-        account: billPayment.account || new Account(),
-        transactions: billPayment.transactions || [],
-      };
-      mockDatabase.push(newBillPayment);
-      return newBillPayment;
-    }),
+    save: jest
+      .fn()
+      .mockImplementation(async (billPayment: Partial<BillPayment>) => {
+        const newBillPayment: BillPayment = {
+          ...billPayment,
+          id: Math.floor(Math.random() * 1000),
+          description: billPayment.description || 'Descrição Padrão',
+          amount: billPayment.amount ?? 100, // Evita undefined
+          dueDate: billPayment.dueDate || new Date(),
+          isPaid: billPayment.isPaid ?? false,
+          paymentDate: billPayment.paymentDate || new Date('2024-01-01'),
+          account: billPayment.account || new Account(),
+          transactions: billPayment.transactions || [],
+        };
+        mockDatabase.push(newBillPayment);
+        return newBillPayment;
+      }),
     findOne: jest.fn().mockImplementation((query) => {
       return (
         mockDatabase.find(
@@ -59,7 +60,9 @@ describe('BillPayment Entity', () => {
       ],
     }).compile();
 
-    billPaymentRepository = module.get<Repository<BillPayment>>(getRepositoryToken(BillPayment));
+    billPaymentRepository = module.get<Repository<BillPayment>>(
+      getRepositoryToken(BillPayment),
+    );
 
     mockDatabase.length = 0;
   });

@@ -1,4 +1,11 @@
-import { IsNotEmpty, IsString, Length, Matches, Validate, IsUUID } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsString,
+  Length,
+  Matches,
+  Validate,
+  IsUUID,
+} from 'class-validator';
 import { CpfValidator } from '../../../Utils/cpf.validator';
 
 export class CreateCustomerDto {
@@ -20,7 +27,9 @@ export class CreateCustomerDto {
 
   @IsNotEmpty({ message: 'O telefone não pode estar vazio' })
   @IsString({ message: 'O telefone deve ser uma string' })
-  @Matches(/^\d{10,11}$/, { message: 'O telefone deve conter 10 ou 11 números' })
+  @Matches(/^\d{10,11}$/, {
+    message: 'O telefone deve conter 10 ou 11 números',
+  })
   phoneNumber: string;
 
   @IsNotEmpty({ message: 'O ID do usuário é obrigatório' })

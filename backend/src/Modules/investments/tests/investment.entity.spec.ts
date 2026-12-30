@@ -15,21 +15,24 @@ describe('Investment Entity', () => {
       ...dto,
       id: Math.floor(Math.random() * 1000), // Simula um ID único
     })),
-    save: jest.fn().mockImplementation(async (investment) => {
-      const newInvestment = { ...investment, id: Math.floor(Math.random() * 1000) };
+    save: jest.fn().mockImplementation(async (investment: Investment) => {
+      const newInvestment = {
+        ...investment,
+        id: Math.floor(Math.random() * 1000),
+      };
       mockDatabase.push(newInvestment);
       return newInvestment;
     }),
     findOne: jest.fn().mockImplementation((query) => {
-        return (
-          mockDatabase.find(
-            (inv) =>
-              inv.assetName === query.where.assetName &&
-              inv.account.id === query.where.account.id,
-          ) || undefined
-        );
-      }),
-      
+      return (
+        mockDatabase.find(
+          (inv) =>
+            inv.assetName === query.where.assetName &&
+            inv.account.id === query.where.account.id,
+        ) || undefined
+      );
+    }),
+
     find: jest.fn().mockImplementation(() => mockDatabase),
   };
 
@@ -43,7 +46,9 @@ describe('Investment Entity', () => {
       ],
     }).compile();
 
-    investmentRepository = module.get<Repository<Investment>>(getRepositoryToken(Investment));
+    investmentRepository = module.get<Repository<Investment>>(
+      getRepositoryToken(Investment),
+    );
 
     // Resetando o banco de dados fake antes de cada teste
     mockDatabase.length = 0;
