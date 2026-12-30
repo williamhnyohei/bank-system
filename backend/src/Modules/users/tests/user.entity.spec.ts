@@ -3,7 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 
-type MockRepository<T = any> = {
+type MockRepository = {
   save: jest.Mock;
   update: jest.Mock;
   findOne: jest.Mock;
@@ -11,7 +11,7 @@ type MockRepository<T = any> = {
 };
 
 describe('User_bank Entity', () => {
-  let userRepository: MockRepository<User_bank>;
+  let userRepository: MockRepository;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -29,7 +29,7 @@ describe('User_bank Entity', () => {
     }).compile();
 
     // Aqui garantimos que userRepository possui os métodos definidos
-    userRepository = module.get<MockRepository<User_bank>>(getRepositoryToken(User_bank));
+    userRepository = module.get<MockRepository>(getRepositoryToken(User_bank));
   });
 
   it('deve criar um usuário corretamente', async () => {
@@ -81,7 +81,7 @@ describe('User_bank Entity', () => {
         name: 'Caio',
         email: 'caio@email.com',
         password: '123',
-      })
+      }),
     ).rejects.toThrow('Email já cadastrado');
   });
 });

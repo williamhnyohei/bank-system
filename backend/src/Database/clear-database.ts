@@ -1,7 +1,4 @@
-import { webcrypto } from 'crypto';
-if (!(globalThis as any).crypto) {
-  (globalThis as any).crypto = webcrypto;
-}
+import '../shim-crypto';
 import { DataSource } from 'typeorm';
 import { User_bank } from '../Modules/users/user.entity';
 import { Account } from '../Modules/accounts/account.entity';
@@ -23,7 +20,16 @@ const dataSource = new DataSource({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   entities: [
-    User_bank, Account, Branch, Card, Customer, Investment, Loan, TransactionHistory, Transaction, BillPayment,
+    User_bank,
+    Account,
+    Branch,
+    Card,
+    Customer,
+    Investment,
+    Loan,
+    TransactionHistory,
+    Transaction,
+    BillPayment,
   ],
   synchronize: true,
 });
@@ -54,4 +60,6 @@ async function clearDatabase() {
 }
 
 // Executar o script
-clearDatabase().catch((error) => console.error('❌ Erro ao executar clear database:', error));
+clearDatabase().catch((error) =>
+  console.error('❌ Erro ao executar clear database:', error),
+);

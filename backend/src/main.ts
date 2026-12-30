@@ -11,4 +11,7 @@ async function bootstrap() {
   console.log(`🚀 Application is running on port ${port}`);
 }
 
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  console.error(error);
+  process.exit(1);
+});

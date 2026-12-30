@@ -1,38 +1,24 @@
-export default [
+import js from '@eslint/js';
+import prettier from 'eslint-plugin-prettier/recommended';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+export default tseslint.config(
+  { ignores: ['dist/**', 'coverage/**'] },
   {
-    ignores: ['eslint.config.mjs'],
-  },
-  {
-    extends: [
-      'eslint:recommended',
-      'plugin:@typescript-eslint/recommended',
-      'prettier',
-    ],
-    plugins: ['@typescript-eslint', 'prettier'],
+    files: ['**/*.ts'],
+    extends: [js.configs.recommended, ...tseslint.configs.recommended, prettier],
     languageOptions: {
-      globals: {
-        node: true,
-        jest: true,
-      },
-      ecmaVersion: 'latest',
-      sourceType: 'module',
+      globals: { ...globals.node, ...globals.jest },
       parserOptions: {
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
     },
     rules: {
-      '@typescript-eslint/no-explicit-any': 'off',
+      'prettier/prettier': ['error', { endOfLine: 'auto' }],
       '@typescript-eslint/no-floating-promises': 'warn',
       '@typescript-eslint/no-unsafe-argument': 'warn',
-      'prettier/prettier': [
-        'error',
-        {
-          semi: true,
-          singleQuote: true,
-          trailingComma: 'all',
-        },
-      ],
     },
   },
-];
+);

@@ -17,13 +17,25 @@ export class AccountService {
   }
 
   async findAll(): Promise<Account[]> {
-    return await this.accountRepository.find({ relations: ['user', 'customer', 'branch'] });
+    return await this.accountRepository.find({
+      relations: ['user', 'customer', 'branch'],
+    });
   }
 
   async findOne(id: number): Promise<Account> {
     const account = await this.accountRepository.findOne({
       where: { id },
-      relations: ['user', 'customer', 'branch', 'transactions', 'cards', 'loans', 'investments', 'billPayments', 'transactionHistory'],
+      relations: [
+        'user',
+        'customer',
+        'branch',
+        'transactions',
+        'cards',
+        'loans',
+        'investments',
+        'billPayments',
+        'transactionHistory',
+      ],
     });
 
     if (!account) {

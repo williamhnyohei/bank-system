@@ -1,7 +1,8 @@
-// shim-crypto.ts
-import * as nodeCrypto from 'crypto';
+import { webcrypto } from 'node:crypto';
 
-// Se TypeORM checa `globalThis.crypto`, vamos forçar a existência dele cedo
-if (!(globalThis as any).crypto) {
-  (globalThis as any).crypto = nodeCrypto;
+if (!globalThis.crypto) {
+  Object.defineProperty(globalThis, 'crypto', {
+    value: webcrypto,
+    configurable: true,
+  });
 }

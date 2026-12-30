@@ -1,10 +1,10 @@
-import { 
-  Entity, 
-  PrimaryGeneratedColumn, 
-  Column, 
-  OneToOne, 
-  OneToMany, 
-  JoinColumn 
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  OneToOne,
+  OneToMany,
+  JoinColumn,
 } from 'typeorm';
 import { User_bank } from '../users/user.entity';
 import { Account } from '../accounts/account.entity';
@@ -24,9 +24,15 @@ export class Customer {
   phoneNumber: string;
 
   @OneToOne(() => User_bank, (user) => user.customer, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' }) 
+  @JoinColumn({ name: 'userId' })
   user: User_bank;
 
-  @OneToMany(() => Account, (account) => account.customer, { cascade: true, onDelete: 'CASCADE' })
+  @Column({ nullable: false })
+  userId: string; // Adiciona explicitamente a coluna para manter referência ao User
+
+  @OneToMany(() => Account, (account) => account.customer, {
+    cascade: true,
+    onDelete: 'CASCADE',
+  })
   accounts: Account[];
 }

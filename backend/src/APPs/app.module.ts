@@ -5,7 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UserModule } from '../Modules/users/user.module';
-import { User_bank } from '../Modules/users/user.entity'; 
+import { User_bank } from '../Modules/users/user.entity';
 import { Account } from '../Modules/accounts/account.entity';
 import { Branch } from '../Modules/branches/branch.entity';
 import { Transaction } from '../Modules/transactions/transaction.entity';
@@ -15,7 +15,7 @@ import { Card } from '../Modules/card/card.entity';
 import { Loan } from '../Modules/loan/loan.entity';
 import { TransactionHistory } from '../Modules/transactionhistory/history.entity';
 import { Customer } from '../Modules/customer/customer.entity';
-import { TransactionModule } from 'src/Modules/transactions/transaction.module';
+import { TransactionModule } from '../Modules/transactions/transaction.module';
 
 @Module({
   imports: [
