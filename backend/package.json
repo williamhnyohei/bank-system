@@ -21,7 +21,8 @@
     "sync:tables": "ts-node src/Database/sync-tables.ts",
     "clear:database": "ts-node src/Database/clear-database.ts",
     "populate10:database": "ts-node src/Database/Seeds/seedToPopulate10.ts",
-    "lint:fix": "npm run lint -- --fix"
+    "lint:fix": "npm run lint -- --fix",
+    "typecheck": "tsc --noEmit --incremental false"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
