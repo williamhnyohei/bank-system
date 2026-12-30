@@ -1,8 +1,12 @@
-import { ValidatorConstraint, ValidatorConstraintInterface, ValidationArguments } from 'class-validator';
+import {
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
+} from 'class-validator';
 
 @ValidatorConstraint({ name: 'cpf', async: false })
 export class CpfValidator implements ValidatorConstraintInterface {
-  validate(cpf: string, args: ValidationArguments) {
+  validate(cpf: string) {
+    if (typeof cpf !== 'string') return false;
     cpf = cpf.replace(/\D/g, ''); // Remove caracteres não numéricos
 
     if (cpf.length !== 11 || /^(\d)\1+$/.test(cpf)) return false; // Verifica tamanho e sequências iguais
@@ -21,7 +25,7 @@ export class CpfValidator implements ValidatorConstraintInterface {
     return remainder === parseInt(cpf[10]);
   }
 
-  defaultMessage(args: ValidationArguments) {
+  defaultMessage() {
     return 'CPF inválido';
   }
 }

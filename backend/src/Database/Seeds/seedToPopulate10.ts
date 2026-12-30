@@ -14,7 +14,7 @@ import { TransactionHistory } from '../../Modules/transactionhistory/history.ent
 import { Transaction } from '../../Modules/transactions/transaction.entity';
 import { BillPayment } from '../../Modules/bill_payments/bill_payment.entity';
 import { generateValidCPF } from '../../Utils/cpfGenerator';
-import { TransactionType } from '../../Enum/transactiontype.enum';
+import { TransactionType } from '../../enum/transactiontype.enum';
 import 'dotenv/config';
 
 // 📌 Conexão com o banco de dados

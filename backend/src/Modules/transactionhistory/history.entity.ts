@@ -8,7 +8,7 @@ import {
   JoinColumn 
 } from 'typeorm';
 import { Account } from '../accounts/account.entity';
-import { TransactionType } from '../../Enum/transactiontype.enum';
+import { TransactionType } from '../../enum/transactiontype.enum';
 import { Transaction } from '../transactions/transaction.entity';
 
 @Entity()

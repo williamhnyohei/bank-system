@@ -1,6 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, EntityManager } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
 import { Customer } from './customer.entity';
 import { CreateCustomerDto } from './dto/customer.dto';
 import { User_bank } from '../users/user.entity';
@@ -10,134 +15,91 @@ import { Account } from '../accounts/account.entity';
 export class CustomerService {
   constructor(
     @InjectRepository(Customer)
-    private readonly customerRepository: Repository<Customer>,
-
+    private readonly customers: Repository<Customer>,
     @InjectRepository(User_bank)
-    private readonly userRepository: Repository<User_bank>,
-
-    private readonly entityManager: EntityManager // ✅ Injetando EntityManager
+    private readonly users: Repository<User_bank>,
   ) {}
 
-  async createCustomer(createCustomerDto: CreateCustomerDto): Promise<Customer> {
-    if (!createCustomerDto.userId) {
-      throw new NotFoundException('O campo userId é obrigatório.');
-    }
-
-    const user = await this.userRepository.findOne({
-      where: { id: createCustomerDto.userId },
+  private async checkOwner(userId: string, cpf: string) {
+    const user = await this.users.findOne({
+      where: { id: userId },
+      select: { id: true, cpf: true },
+      loadEagerRelations: false,
     });
-
-    if (!user) {
-      throw new NotFoundException('Usuário não encontrado.');
+    if (!user) throw new NotFoundException('Usuário não encontrado.');
+    if (user.cpf !== cpf) {
+      throw new BadRequestException('CPF incompatível com o usuário.');
     }
+  }
 
-    const customer = this.customerRepository.create({
-      ...createCustomerDto,
-      user,
-    });
-
-    return await this.customerRepository.save(customer);
+  async createCustomer(data: CreateCustomerDto): Promise<Customer> {
+    const { fullName, address, phoneNumber, userId, cpf } = data;
+    await this.checkOwner(userId, cpf);
+    try {
+      return await this.customers.save(
+        this.customers.create({ fullName, address, phoneNumber, userId }),
+      );
+    } catch (error) {
+      if (
+        error instanceof QueryFailedError &&
+        error.driverError.code === '23505'
+      ) {
+        throw new ConflictException('Usuário já possui cliente.');
+      }
+      throw error;
+    }
   }
 
   async findOne(id: string): Promise<Customer> {
-    const customer = await this.customerRepository.findOne({
-      where: { id },
-      relations: ['user'],
-    });
-
-    if (!customer) {
-      throw new NotFoundException(`Cliente com ID ${id} não encontrado.`);
-    }
+    const customer = await this.customers.findOneBy({ id });
+    if (!customer) throw new NotFoundException('Cliente não encontrado.');
     return customer;
   }
 
-  async findAll(): Promise<Customer[]> {
-    return await this.customerRepository.find({ relations: ['user'] });
+  findAll(): Promise<Customer[]> {
+    return this.customers.find();
   }
 
-  async update(id: string, updateCustomerDto: Partial<CreateCustomerDto>): Promise<Customer> {
+  async update(
+    id: string,
+    data: Partial<CreateCustomerDto>,
+  ): Promise<Customer> {
     const customer = await this.findOne(id);
-
-    if (updateCustomerDto.userId) {
-      const user = await this.userRepository.findOne({ where: { id: updateCustomerDto.userId } });
-
-      if (!user) {
-        throw new NotFoundException('Usuário não encontrado.');
-      }
-
-      customer.user = user;
+    if (data.userId !== undefined && data.userId !== customer.userId) {
+      throw new ConflictException('Não é permitido transferir a titularidade.');
     }
-
-    Object.assign(customer, updateCustomerDto);
-    return await this.customerRepository.save(customer);
+    if (data.cpf !== undefined)
+      await this.checkOwner(customer.userId, data.cpf);
+    const changes: Partial<Customer> = {};
+    if (data.fullName !== undefined) changes.fullName = data.fullName;
+    if (data.address !== undefined) changes.address = data.address;
+    if (data.phoneNumber !== undefined) changes.phoneNumber = data.phoneNumber;
+    if (!Object.keys(changes).length) {
+      throw new BadRequestException('Informe ao menos um campo editável.');
+    }
+    await this.customers.update(id, changes);
+    return this.findOne(id);
   }
 
   async remove(id: string): Promise<void> {
-    console.log(`Tentando remover Customer com ID: ${id}`);
-
-    await this.entityManager.transaction(async (transactionManager) => {
-      const customer = await transactionManager.findOne(Customer, {
+    await this.customers.manager.transaction(async (tx) => {
+      const customer = await tx.findOne(Customer, {
         where: { id },
-        relations: ['accounts', 'user'],
+        lock: { mode: 'pessimistic_write' },
       });
+      if (!customer) throw new NotFoundException('Cliente não encontrado.');
 
-      if (!customer) {
-        throw new NotFoundException(`Customer com ID ${id} não encontrado`);
+      // Lock the parent before checking references so a concurrent FK insert cannot race the delete.
+      if (await tx.existsBy(Account, { customer: { id } })) {
+        throw new ConflictException('Cliente possui contas vinculadas.');
       }
-
-      // 🚀 Remover entidades relacionadas às contas primeiro
-      for (const account of customer.accounts) {
-        console.log(`Removendo empréstimos associados à conta ID: ${account.id}`);
-        await transactionManager.query(
-          `DELETE FROM loan WHERE "accountId" = $1`,
-          [account.id]
-        );
-
-        console.log(`Removendo transações associadas à conta ID: ${account.id}`);
-        await transactionManager.query(
-          `DELETE FROM transaction WHERE "accountId" = $1`,
-          [account.id]
-        );
-
-        console.log(`Removendo cartões associados à conta ID: ${account.id}`);
-        await transactionManager.query(
-          `DELETE FROM card WHERE "accountId" = $1`,
-          [account.id]
-        );
-
-        console.log(`Removendo investimentos associados à conta ID: ${account.id}`);
-        await transactionManager.query(
-          `DELETE FROM investment WHERE "accountId" = $1`,
-          [account.id]
-        );
-
-        console.log(`Removendo pagamentos associados à conta ID: ${account.id}`);
-        await transactionManager.query(
-          `DELETE FROM bill_payment WHERE "accountId" = $1`,
-          [account.id]
+      // Older databases also have an inverse cascading FK on user_bank.
+      if (await tx.existsBy(User_bank, { customer: { id } })) {
+        throw new ConflictException(
+          'Cliente referenciado pelo cadastro de usuário.',
         );
       }
-
-      // 🚀 Agora podemos remover todas as contas associadas ao Customer
-      if (customer.accounts.length > 0) {
-        console.log(`Removendo ${customer.accounts.length} contas associadas...`);
-        await transactionManager.delete(Account, { customer: { id } });
-      }
-
-      // 🚀 Se houver um 'user' associado, podemos remover também (se necessário)
-      if (customer.user) {
-        console.log(`Removendo usuário associado ao customer`);
-        await transactionManager.query(
-          `DELETE FROM user_bank WHERE "id" = $1`, 
-          [customer.user.id]
-        );
-      }
-
-      // 🚀 Por fim, removemos o próprio Customer
-      console.log(`Removendo customer`);
-      await transactionManager.delete(Customer, id);
-
-      console.log(`Customer removido com sucesso.`);
+      await tx.delete(Customer, id);
     });
   }
 }
